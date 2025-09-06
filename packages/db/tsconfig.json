@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
+    "declaration": true,  // required for if you use ts   // it type declaration for dev 
+    "skipLibCheck": true,
+    "declarationMap": true,
+    "emitDeclarationOnly": false,
+    // "composite": true,  // when it is true the dist folder does not generate 
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "sourceMap": true
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules"]
+}

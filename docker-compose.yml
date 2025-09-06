@@ -1,0 +1,101 @@
+version: "3.9"
+
+services:
+
+  upguard-api-server:
+    image: gobind01/upguard-api-server:latest
+    container_name: upguard-api-server
+    depends_on:
+      redis:
+        condition: service_started
+    environment:
+    - REDIS_URL=redis://redis:6379
+    - PORT=5000
+    - DATABASE_URL=${DATABASE_URL}
+    - JWT_SECRET=${JWT_SECRET}
+    - ACCESS_TOKEN_SECRET=${ACCESS_TOKEN_SECRET}
+    ports:
+      - "5000:5000"
+    networks:
+      - upguard-net
+
+  upguard-frontend:
+    image: gobind01/upguard-frontend:latest
+    container_name: upguard-frontend
+    depends_on:
+      - upguard-api-server
+    environment:
+    - BACKEND_URL=http://upguard-api-server:5000
+    ports:
+      - "3000:3000"
+    networks:
+      - upguard-net
+
+  upguard-producer:
+    image: gobind01/upguard-producer:latest
+    container_name: upguard-producer
+    depends_on:
+      redis:
+        condition: service_started
+    environment:
+        - REDIS_URL=redis://redis:6379
+        - DATABASE_URL=${DATABASE_URL}
+        - STREAM_NAME=uptime
+        - DURATION=1
+    networks:
+      - upguard-net
+
+  upguard-fetcher:
+    image: gobind01/upguard-fetcher:latest
+    container_name: upguard-fetcher
+    depends_on:
+      redis:
+        condition: service_started
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - REGION_NAME=india
+      - STREAM_NAME=uptime
+      - WORKER_ID=1
+      - DB_STREAM_NAME=saveToDb
+    networks:
+      - upguard-net
+
+  upguard-save-db:
+    image: gobind01/upguard-save-db:latest
+    container_name: upguard-save-db
+    depends_on:
+      redis:
+        condition: service_started
+    environment:
+    - REDIS_URL=redis://redis:6379
+    - GROUP_NAME=logger
+    - STREAM_NAME=saveToDb
+    - WORKER_ID=1
+    - DATABASE_URL=${DATABASE_URL}
+    networks:
+      - upguard-net
+
+  upguard-alert:
+    image: gobind01/upguard-alert:latest
+    container_name: upguard-alert
+    depends_on:
+      redis:
+        condition: service_started
+    environment:
+    - REDIS_URL=redis://redis:6379
+    - EMAIL_USER=${EMAIL_USER}
+    - EMAIL_PASS=${EMAIL_PASS}
+    networks:
+      - upguard-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    networks:
+      - upguard-net
+
+networks:
+  upguard-net:
+    driver: bridge

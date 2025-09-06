@@ -1,0 +1,49 @@
+# Ignore node_modules everywhere
+node_modules
+**/node_modules
+
+# Ignore local pnpm store
+.pnpm-store
+**/.pnpm-store
+
+# Ignore TypeScript build outputs (if you have dist or build folders)
+dist
+build
+**/dist
+**/build
+
+# Ignore lock files you don't need in container after install
+package-lock.json
+yarn.lock
+
+# Ignore log files
+npm-debug.log
+pnpm-debug.log
+*.log
+
+# Ignore OS/artifact files
+.DS_Store
+Thumbs.db
+
+# Ignore environment files (only copy via secrets when needed)
+.env
+.env.local
+
+# Ignore test and coverage artifacts
+coverage
+**/coverage
+*.test.ts
+*.spec.ts
+__tests__
+__mocks__
+
+# Ignore Turbo and other monorepo metadata
+.turbo
+turbo
+**/.turbo
+**/turbo
+
+# Ignore anything else not needed
+*.swp
+*.swo
+.idea

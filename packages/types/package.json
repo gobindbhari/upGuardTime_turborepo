@@ -1,0 +1,14 @@
+{
+  "name": "@repo/types",
+  "module": "index.ts",
+  "type": "module",
+  "exports": {
+    "./types": "./src/index.ts"
+  },
+  "private": true,
+  "devDependencies": {
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}

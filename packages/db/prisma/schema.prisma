@@ -1,0 +1,58 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+enum Website_status {
+  up
+  down
+  unknown
+}
+
+model User {
+  id        String    @id @default(uuid())
+  user_name String?
+  email     String    @unique
+  password  String
+  createdAt DateTime  @default(now())
+  websites  Website[]
+}
+
+model Website {
+  id            String         @id @default(uuid())
+  createdAt     DateTime       @default(now())
+  url           String
+  website_ticks Website_tick[]
+  user_id       String
+  User          User           @relation(fields: [user_id], references: [id])
+}
+
+model Region {
+  id            String         @id @default(uuid())
+  name          String         @unique
+  website_ticks Website_tick[]
+}
+
+model Website_tick {
+  id               String         @id @default(uuid())
+  response_time_ms Int
+  status           Website_status
+  status_code      Int
+  region_name        String
+  website_id       String
+  Website          Website        @relation(fields: [website_id], references: [id])
+  Region           Region         @relation(fields: [region_name], references: [name])
+  createdAt        DateTime       @default(now())
+}
